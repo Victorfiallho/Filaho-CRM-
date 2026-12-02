@@ -72,12 +72,16 @@ browser cache issue — `curl -sI <url>` and look for `Content-Disposition: inli
   Every marketing send must go through `checkCanSendMarketing()` in `web/api/_lib/consentStore.js`.
   Don't put non-route `.js` files (tests included) directly in `web/api/` — Vercel turns each one into a
   function; shared code and tests live in `web/api/_lib/`.
-- Meta Lead Ads webhook (`web/api/meta-leadgen.js`, setup in `docs/META_LEADGEN_SETUP.md`):
+- Meta Lead Ads webhook (`/api/meta-leadgen`, rewritten in `vercel.json` to the `lead-intake`
+  function; logic in `web/api/_lib/metaWebhook.js`; setup in `docs/META_LEADGEN_SETUP.md`):
   `META_APP_SECRET` (signature check + appsecret_proof), `META_VERIFY_TOKEN` (any random string,
   typed again in the app's Webhooks config), `META_PAGE_ACCESS_TOKEN` (non-expiring Page token with
-  `leads_retrieval`), `META_LEADGEN_PAGES` (`<page id>:<company id>,...`). The endpoint refuses
-  every POST while `META_APP_SECRET` is unset. It's a Web-signature handler (`export default
+  `leads_retrieval`), `META_LEADGEN_PAGES` (`<page id>:<company id>,...`). Every POST is refused
+  while `META_APP_SECRET` is unset. `lead-intake.js` is a Web-signature handler (`export default
   { fetch }`), not `(req, res)`: the HMAC needs the raw body, which Vercel's helpers parse away.
+- **Function limit:** the Vercel plan allows 12 functions per deployment and `web/api/` has exactly
+  12 `.js` files. A 13th fails the push build (production silently stays on the old one) —
+  `vercel.rewrites.test.js` guards it. Add an endpoint by routing it into an existing function.
 - Local-only: `npm run dev` (plain Vite) doesn't serve `web/api/*` — those are Vercel functions, so
   a local `fetch("/api/...")` 404s unless you also run `vercel dev --listen 3000` in a second
   terminal (`vite.config.ts`'s `server.proxy` forwards `/api` there). `vercel dev` itself has an

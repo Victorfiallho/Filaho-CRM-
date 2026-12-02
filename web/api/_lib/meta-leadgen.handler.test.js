@@ -30,7 +30,8 @@ function builder(table) {
 
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from: table => builder(table) }) }));
 
-const { default: handler } = await import("../meta-leadgen.js");
+// Meta posts to /api/meta-leadgen, which vercel.json rewrites to lead-intake.
+const { default: handler } = await import("../lead-intake.js");
 
 const PAGE = "102603379538335";
 const graphLead = {
@@ -74,6 +75,11 @@ describe("meta-leadgen handler", () => {
     expect(ok.status).toBe(200);
     expect(await ok.text()).toBe("12345");
     expect((await get("nope")).status).toBe(403);
+  });
+
+  it("leaves Zapier/Make posts (no Meta signature) to the lead-intake path", async () => {
+    const res = await handler.fetch(new Request("https://crm.test/api/lead-intake", { method: "POST", body: "{}" }));
+    expect(res.status).toBe(401);
   });
 
   it("rejects a delivery with a bad signature", async () => {

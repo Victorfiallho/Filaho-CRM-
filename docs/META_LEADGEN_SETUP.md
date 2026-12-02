@@ -1,7 +1,8 @@
 # Meta Lead Ads → CRM: configuração
 
 Leads dos Formulários Instantâneos (Facebook/Instagram Lead Ads) entram sozinhos no CRM pelo
-endpoint `POST /api/meta-leadgen` (código: `web/api/meta-leadgen.js`). Cada lead vira um cliente
+endpoint `POST /api/meta-leadgen` (código: `web/api/_lib/metaWebhook.js`, servido pela função
+`lead-intake` via rewrite no `vercel.json`). Cada lead vira um cliente
 (ou é ligado a um cliente existente pelo telefone/e-mail) + um negócio na primeira etapa do
 pipeline, com origem **"Meta Lead Ad"**, campanha (`campaign_id`/`campaign_name`, usados no
 relatório de ROI) e uma nota com as respostas extras (prazo, serviço quando não bate com um

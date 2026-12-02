@@ -13,6 +13,10 @@
       "destination": "/api/book?slug=:slug"
     },
     {
+      "source": "/api/meta-leadgen",
+      "destination": "/api/lead-intake"
+    },
+    {
       "source": "/u/:token",
       "destination": "/api/unsubscribe?token=:token"
     },

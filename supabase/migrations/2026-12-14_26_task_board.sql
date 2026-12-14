@@ -14,15 +14,20 @@ create table if not exists task_columns (
   company_id text not null references companies(id) on delete cascade,
   name text not null,
   position double precision not null default 0,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Target of tasks' composite FK below.
+  unique (id, company_id)
 );
 
 create table if not exists tasks (
   id text primary key,
   company_id text not null references companies(id) on delete cascade,
-  -- The board refuses to delete a column that still has cards; cascade only
+  -- FK on (column_id, company_id), not column_id alone: a card can only sit
+  -- in a column of its own company, so no cross-company link a member could
+  -- forge (and no other company's column delete cascading into it). The
+  -- board refuses to delete a column that still has cards; cascade only
   -- covers deleting the company.
-  column_id text not null references task_columns(id) on delete cascade,
+  column_id text not null,
   title text not null,
   description text not null default '',
   position double precision not null default 0,
@@ -33,7 +38,8 @@ create table if not exists tasks (
   checklists jsonb not null default '[]'::jsonb check (jsonb_typeof(checklists) = 'array'),
   created_by text references users(id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  foreign key (column_id, company_id) references task_columns (id, company_id) on delete cascade
 );
 
 create index if not exists task_columns_company_idx on task_columns (company_id, position);

@@ -4,7 +4,7 @@
 import { NAV_GROUPS } from "./constants";
 
 // Top bar on a computer, after Dashboard.
-export const PRIMARY_NAV = ["pipeline", "customers", "jobs", "calendar"];
+export const PRIMARY_NAV = ["pipeline", "customers", "jobs", "calendar", "tasks"];
 // Bottom bar on a phone; the last slot is always "More".
 export const BOTTOM_NAV = ["dashboard", "pipeline", "jobs", "calendar"];
 

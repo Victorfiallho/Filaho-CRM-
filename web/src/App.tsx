@@ -21,6 +21,7 @@ import Services from "./pages/Services";
 import UserManagement from "./pages/UserManagement";
 import Profile from "./pages/Profile";
 import Messages from "./pages/Messages";
+import Tasks from "./pages/Tasks";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:jobId/financials" element={<ProjectFinancials />} />
         <Route path="/calendar" element={<Calendar />} />
+        <Route path="/tasks" element={<Tasks />} />
         <Route path="/map" element={<MapRoutes />} />
         <Route path="/import" element={<ImportCenter />} />
         <Route path="/integrations" element={<Integrations />} />

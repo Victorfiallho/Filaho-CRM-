@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CalendarClock, Clock, MapPin, Plus, Settings, SlidersHorizontal, Users, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import KpiStrip from "../components/KpiStrip";
 import PageSkeleton from "../components/PageSkeleton";
 import SearchField from "../components/SearchField";
@@ -20,6 +20,7 @@ import { localToday } from "../domain/jobFilters";
 import { findJobForLead, jobDraftFromLead } from "../domain/leadConversion";
 import { isLostStage, isOpenStage, isWonStage } from "../domain/pipelineStages";
 import { errorMessage } from "../lib/errorMessage";
+import { useLongPressDrag } from "../lib/useLongPressDrag";
 import { toast, toastError } from "../lib/toast";
 import type { ConsentState, Lead } from "../domain/types";
 import { useCompany } from "../state/CompanyContext";
@@ -115,9 +116,7 @@ export default function Pipeline() {
     }
   };
 
-  // Touch and pen dragging. Native `draggable` doesn't work on most mobile
-  // browsers; these Pointer Events engage only for non-mouse pointers, so the
-  // mouse path is unchanged.
+  // Touch and pen dragging (lib/useLongPressDrag.ts on each card).
   const handleTouchDragStart = (leadId: string) => setDraggingId(leadId);
   const stageIdAtPoint = (clientX: number, clientY: number): string | null =>
     (document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("[data-stage-id]"))?.dataset.stageId || null;
@@ -266,9 +265,6 @@ export default function Pipeline() {
   );
 }
 
-const TOUCH_LONG_PRESS_MS = 260;
-const TOUCH_CANCEL_THRESHOLD_PX = 10;
-
 function LeadCard({ lead, tone, stagnantDays, otherDeals, followUp, dragging, onClick, onDragStart, onDragEnd, onTouchDragStart, onTouchDragOver, onTouchDrop }: {
   lead: Lead; tone: Tone; stagnantDays?: number; otherDeals: number; followUp: FollowUpStatus | null; dragging: boolean; onClick: () => void;
   onDragStart: (e: React.DragEvent) => void; onDragEnd: () => void;
@@ -277,53 +273,7 @@ function LeadCard({ lead, tone, stagnantDays, otherDeals, followUp, dragging, on
   onTouchDrop: (clientX: number, clientY: number) => void;
 }) {
   const { t, tn, locale } = useT();
-  const longPressTimer = useRef<number | null>(null);
-  const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const touchDragActive = useRef(false);
-
-  function clearLongPress() {
-    if (longPressTimer.current !== null) { window.clearTimeout(longPressTimer.current); longPressTimer.current = null; }
-  }
-
-  // Long-press to start a touch drag: a touch that moves right away is a
-  // scroll. Holding still for TOUCH_LONG_PRESS_MS lets preventDefault() on
-  // the next pointermove win against the browser's scroll.
-  function handlePointerDown(e: React.PointerEvent) {
-    if (e.pointerType === "mouse") return;
-    pointerStart.current = { x: e.clientX, y: e.clientY };
-    touchDragActive.current = false;
-    const pointerId = e.pointerId;
-    const target = e.currentTarget;
-    clearLongPress();
-    longPressTimer.current = window.setTimeout(() => {
-      touchDragActive.current = true;
-      onTouchDragStart();
-      try { target.setPointerCapture(pointerId); } catch { /* pointer already gone */ }
-    }, TOUCH_LONG_PRESS_MS);
-  }
-
-  function handlePointerMove(e: React.PointerEvent) {
-    if (e.pointerType === "mouse" || !pointerStart.current) return;
-    if (!touchDragActive.current) {
-      const dx = e.clientX - pointerStart.current.x;
-      const dy = e.clientY - pointerStart.current.y;
-      if (Math.hypot(dx, dy) > TOUCH_CANCEL_THRESHOLD_PX) clearLongPress();
-      return;
-    }
-    e.preventDefault();
-    onTouchDragOver(e.clientX, e.clientY);
-  }
-
-  function endTouchSequence(e: React.PointerEvent, commit: boolean) {
-    if (e.pointerType === "mouse") return;
-    clearLongPress();
-    if (touchDragActive.current) {
-      if (commit) onTouchDrop(e.clientX, e.clientY);
-      else onTouchDrop(-1, -1); // outside the screen: no stage, so the drag is cancelled
-    }
-    touchDragActive.current = false;
-    pointerStart.current = null;
-  }
+  const touchDrag = useLongPressDrag({ onStart: onTouchDragStart, onMove: onTouchDragOver, onDrop: onTouchDrop });
 
   return (
     <button
@@ -332,10 +282,7 @@ function LeadCard({ lead, tone, stagnantDays, otherDeals, followUp, dragging, on
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={e => endTouchSequence(e, true)}
-      onPointerCancel={e => endTouchSequence(e, false)}
+      {...touchDrag}
       style={{ touchAction: dragging ? "none" : undefined }}
     >
       <div className="lead-card-head">

@@ -10,6 +10,7 @@ import {
   FileText,
   Filter,
   History,
+  SquareKanban,
   MessageSquare,
   LayoutDashboard,
   MapPin,
@@ -46,6 +47,7 @@ export const MODULES: [string, string][] = [
   ["booking-page", "Booking page"],
   ["jobs", "Jobs"],
   ["calendar", "Calendar"],
+  ["tasks", "Tasks"],
   ["map", "Map & Routes"],
   ["import", "Import Center"],
   ["integrations", "Integrations"],
@@ -60,7 +62,7 @@ export const MODULES: [string, string][] = [
 // checks it).
 export const NAV_GROUPS: [string, string[]][] = [
   ["Sales", ["dashboard", "pipeline", "quotes", "customers", "messages", "booking-page"]],
-  ["Operations", ["jobs", "calendar", "map"]],
+  ["Operations", ["jobs", "calendar", "tasks", "map"]],
   ["Finance", ["company-financials", "reports"]],
   ["Admin", ["services", "import", "integrations", "audit-log", "users"]]
 ];
@@ -75,6 +77,7 @@ export const MODULE_ICONS: Record<string, LucideIcon> = {
   "booking-page": CalendarCheck,
   jobs: Briefcase,
   calendar: Calendar,
+  tasks: SquareKanban,
   map: MapPin,
   import: Download,
   integrations: Puzzle,

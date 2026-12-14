@@ -513,3 +513,41 @@ export interface Message {
   read_at: string | null;
   created_at: string;
 }
+
+// Tasks board (migration 2026-12-14_26). member_ids/waiting_on/created_by
+// are users.id; comments are notes with entity_type "task".
+export interface TaskColumn {
+  id: string;
+  company_id: string;
+  name: string;
+  position: number;
+}
+
+export interface TaskChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+export interface TaskChecklist {
+  id: string;
+  title: string;
+  items: TaskChecklistItem[];
+}
+
+export interface Task {
+  id: string;
+  company_id: string;
+  column_id: string;
+  title: string;
+  description: string;
+  position: number;
+  member_ids: string[];
+  labels: string[];
+  due_date: string | null;
+  waiting_on: string | null;
+  checklists: TaskChecklist[];
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}

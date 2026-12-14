@@ -20,6 +20,7 @@ import { listLeads } from "./leads";
 import { listMetaAdsInsights } from "./metaAds";
 import { getMessagingStatus, listRecentMessages, listThread } from "./messages";
 import { listNotes } from "./notes";
+import { countTaskComments, listTaskColumns, listTasks } from "./tasks";
 import { getCurrentAppUser, listUsers } from "./users";
 import { getProjectFinancials, listProjectFinancialsByCompany } from "./projectFinancials";
 import { getQuote, listCatalog, listQuotes, listQuotesForLead } from "./quotes";
@@ -135,6 +136,18 @@ export function useNotes(companyId: string | null, entityType: string, entityId:
     queryFn: () => listNotes(companyId!, entityType, entityId!),
     enabled: Boolean(companyId && entityId)
   });
+}
+
+export function useTaskColumns(companyId: string | null) {
+  return useQuery({ queryKey: ["task_columns", companyId], queryFn: () => listTaskColumns(companyId!), enabled: Boolean(companyId) });
+}
+
+export function useTasks(companyId: string | null) {
+  return useQuery({ queryKey: ["tasks", companyId], queryFn: () => listTasks(companyId!), enabled: Boolean(companyId) });
+}
+
+export function useTaskCommentCounts(companyId: string | null) {
+  return useQuery({ queryKey: ["task_comment_counts", companyId], queryFn: () => countTaskComments(companyId!), enabled: Boolean(companyId) });
 }
 
 export function useFiles(companyId: string | null, entityType: string, entityId: string | null) {
